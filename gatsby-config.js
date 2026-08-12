@@ -1,4 +1,5 @@
 module.exports = {
+  trailingSlash: `always`,
   siteMetadata: {
     title: `CodeSpud`,
     author: `@codespud`,
@@ -140,7 +141,11 @@ module.exports = {
       },
     },
     `gatsby-plugin-remove-serviceworker`,
-    "gatsby-redirect-from",
+    // NOTE: `gatsby-redirect-from` was removed deliberately. It queried every
+    // markdown node with a `redirect_from` field, including `draft: true` posts
+    // whose pages are never created — producing redirect stubs that pointed at
+    // 404s. Redirects are now created in gatsby-node.js, which shares the same
+    // draft filter as page creation. See `createRedirectsFromFrontmatter`.
     "gatsby-plugin-meta-redirect", // make sure this is always the last one
   ],
 }
