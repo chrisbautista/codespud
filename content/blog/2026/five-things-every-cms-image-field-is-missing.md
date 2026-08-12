@@ -35,7 +35,7 @@ The model might look like this,
 }
 ```
 
-There is nothing wrong with the JSON model but for most usages these are not enough. 
+There's nothing wrong with the JSON model, but for most use cases it's not enough.
 
 Here's what I'd want added into the metadata every time an image is uploaded.
 
@@ -53,7 +53,7 @@ Most media libraries store exactly one alt text per asset, saved once when the f
 
 That is wrong, because the same image plays a different role every time it gets reused. A product photo can be informative on a listing page and purely decorative as a background texture on a landing page three templates over.
 
-The [W3C's guidance on text alternatives](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) asks for an alternative that serves an *equivalent purpose*, and purpose is a property of the placement, not the file. The practical fix is simple: store a sensible default on the asset, then <u>let each placement override it</u>.
+The [W3C's guidance on text alternatives](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) asks for an alternative that serves an *equivalent purpose*, and purpose is a property of the placement, not the file. The practical fix: store a sensible default on the asset, then <u>let each placement override it</u>.
 
 ```mermaid
 flowchart TD
@@ -64,15 +64,15 @@ flowchart TD
     D -->|override: informative| F["Five of us at the whiteboard"]
 ```
 
-*One asset, one default, two placements that override it — because the image's job changes, not the file.*
+*One asset, one default, two placements that override it, because the image's job changes, not the file.*
 
-That turns alt text from a property of a file into a something that describes the relationship between the image and everything around it.
+That turns alt text from a property of a file into something that describes the relationship between the image and everything around it.
 
 <h2 id="o-ask-first">A field that asks what the image is for, before what to call it</h2>
 
-Mentioned earlier most apps, shows an input for alt text and nothing else. Nothing tells the editor what to describe, so most either skip it or type "image of a person smiling," which helps no one.
+As mentioned earlier, most apps show an input for alt text and nothing else. Nothing tells the editor what to describe, so most either skip it or type "image of a person smiling," which helps no one.
 
-Lets change it: ask the role first. Decorative? Functional? or Informative? The [W3C decision tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) walks through exactly that triage. In most CMS, you won't be asKed for "Functional". In those cases, the UI is as simple as adding a checkbox for "decorative?" default to unchecked. 
+Let's change it: ask the role first. Decorative? Functional? Informative? The [W3C decision tree](https://www.w3.org/WAI/tutorials/images/decision-tree/) walks through exactly that triage. Most CMS platforms skip "functional" entirely. In those cases, the UI can be as simple as a "decorative?" checkbox, unchecked by default.
 
 ```mermaid
 flowchart TD
@@ -92,7 +92,7 @@ The upload form becomes a two-second decision instead of a blank input that quie
 
 <h2 id="o-focal-point">Focal points, not fixed crops</h2>
 
-A photo gets uploaded, and can be used everywhere in the application - a square avatar, a wide hero, a tall card on mobile.
+A photo gets uploaded, and can be used everywhere in the application: a square avatar, a wide hero, a tall card on mobile.
 
 A single manual crop only helps the ratio it was cut for, so the next template either squeezes the subject out of frame or drags a designer back in with scissors.
 
@@ -138,7 +138,7 @@ None of that is a UI we need to build. It's plumbing, and it belongs in the back
 
 An `<img>` tag with no `loading` attribute and no dimensions does two things wrong at once.
 
-- It competes with everything else on the page for bandwidth the instant the page loads, and; 
+- It competes with everything else on the page for bandwidth the instant the page loads.
 - It leaves no space reserved for itself, so the layout jumps the moment it finally arrives.
 
 Native lazy loading fixes the first problem. Setting `loading="lazy"` tells the browser to [defer offscreen images until they're actually needed](https://web.dev/articles/browser-level-image-lazy-loading), a single attribute and no library required.
@@ -149,7 +149,7 @@ Declaring width and height, or a CSS aspect-ratio, fixes the second problem, bec
 
 ```html
 
-<img src="chilren-playing.png" width="500" height="350" loading="lazy" alt="Kids playing tag on the street" />
+<img src="children-playing.png" width="500" height="350" loading="lazy" alt="Kids playing tag on the street" />
 
 ```
 
@@ -171,11 +171,11 @@ Both belong in whatever template renders the image, generated automatically from
 None of these five properties take much code once a platform already has the underlying primitive, a hotspot API, an image CDN, a role-aware form. The harder version is building that primitive yourself, from a blank content model.
 
 ### The checklist
-- A default alt with a per-placement override
+- a default alt with a per-placement override
 - a role-first prompt
-- a focal point 
+- a focal point
 - generated variants in modern formats
-- lazy loading with reserved space. 
+- lazy loading with reserved space
 
 ### The image metadata we want
 ```json
@@ -193,7 +193,7 @@ None of these five properties take much code once a platform already has the und
 }
 ```
 
-*That's the whole field: five ideas from this post, one small schema. Nothing in it is exotic — it's just more than a filename and a text box.*
+*That's the whole field: five ideas from this post, one small schema. Nothing in it is exotic. It's just more than a filename and a text box.*
 
 What they buy you is an image pipeline that doesn't depend on every editor remembering every rule on every upload, because the rules live in the field instead of in someone's memory.
 
