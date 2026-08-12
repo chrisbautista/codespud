@@ -7,7 +7,7 @@ tags: [cordova, jquery-mobile, javascript, android]
 excerpt: "A proof-of-concept Android app that tracks mobile usage and estimates your bill from your phone's own call, SMS, and data logs."
 contentType: works
 featured_image: /billy_mobile_usage_app.png
-draft: false
+draft: true
 ---
 
 > Billy barks so your phone bills don't bite. Track your mobile usage and know what you owe before the bill arrives.

@@ -5,7 +5,6 @@ type: post
 date: 2016-08-25T21:45:43+00:00
 redirect_from: 
   - /2016/08/experiments-ajax-test/
-  - /2016/experiments-ajax-test/
   - /experiments-ajax-test/
 
 featured_image :  /assets/2016/08/AJAX_logo_by_gengns.svg_.png

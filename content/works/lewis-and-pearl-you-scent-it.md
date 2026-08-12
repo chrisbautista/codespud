@@ -7,7 +7,7 @@ tags: [php, mysql, javascript, jquery]
 excerpt: "A promotional Facebook app for Lewis and Pearl that lets participants design a scented postcard and message for someone they love."
 contentType: works
 featured_image: /you-scent-it-facebook-promo.png
-draft: false
+draft: true
 ---
 
 > Tell someone how you feel with the scents of Rio, Paris, and Japan.

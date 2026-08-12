@@ -7,7 +7,7 @@ tags: [cordova, jquery-mobile, ios, android, php]
 excerpt: "A hybrid iOS and Android app for the Plana FORMA studios, letting members schedule and register for classes and view promos."
 contentType: works
 featured_image: /plana_forma_mobile_app.png
-draft: false
+draft: true
 ---
 
 The Plana FORMA app lets you schedule and register for classes at the Plana FORMA studio of your choice, and view promos and announcements.

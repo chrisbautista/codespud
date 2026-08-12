@@ -7,7 +7,7 @@ tags: [javascript, jquery, animation]
 excerpt: "An anniversary Facebook contest for Surf where fans submit a story, photo, or video to prove they're the brand's biggest fan."
 contentType: works
 featured_image: /surf-biggest-fan-facebook-app.png
-draft: false
+draft: true
 ---
 
 > Are you Surf's biggest fan? Then prove it — tell us with a story, a photo, or a video.

@@ -39,7 +39,7 @@ See the full [portfolio](/works) or browse posts tagged [accessibility](/tags/ac
 
 I've been building for the web for over 15 years — from hybrid mobile apps (Cordova, jQuery Mobile) and PHP/REST backends to, more recently, React and TypeScript. These days accessibility is the thread that ties most of my work together.
 
-I still own [CodeSpud Web Services][1], and you can find my code on [GitHub][3]. Have a challenge I can help with? Post it as a comment or email me at <u>**challenges at codespud dot com**</u>.
+I still own [CodeSpud Web Services][1], and you can find my code on [GitHub][3]. Have a challenge I can help with? Email me at <u>**chris at codespud dot com**</u>.
 
 Outside of code: gaming, cooking, and chasing the perfect cup of coffee.
 
