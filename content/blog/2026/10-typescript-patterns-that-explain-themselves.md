@@ -12,9 +12,9 @@ draft: false
 
 *Comments rot. Types don't - the compiler checks them on every build.*
 
-The best comment you'll ever write is the one you skip, because the type already said it. Comments describe intent once, then sit there. Nobody re-checks a comment when the code around it changes six months later. A type gets no such luxury: the compiler re-verifies it on every build. A lying type gets caught. A lying comment just keeps lying, quietly, for as long as nobody notices. Think of it as a courtroom, not a comment box: the compiler is the witness, the type is the testimony, and testimony gets cross-examined every single build. A comment just gets taken at its word (pun intended).
+The best comment you'll ever write is the one you skip, because the code and the already said it. Comments describe intent once, then sit there. Nobody re-checks a comment when the code around it changes six months later. A type gets no such luxury: the compiler re-verifies it on every build. A lying type gets caught. A lying comment just keeps lying, quietly, for as long as nobody notices. 
 
-Here are two versions of the same function: one documented by a comment above it, the other by its own signature.
+Here are two versions of the same function: one documented by a comment above it, the other by the function definition.
 
  ```typescript
  // callback fires with the new value; the type depends on which key changed
@@ -33,9 +33,9 @@ Here are two versions of the same function: one documented by a comment above it
  }
  ``` 
  
-Both try to say the same thing. Only one breaks the build the moment it stops being true, because only one is checked by something other than a human remembering to update it.
+Both try to say the same thing. The latter breaks the build the moment it stops being true, because it is checked by something other than a human remembering to update it.
 
-That's the argument behind everything below. Not "add more types." Plenty of heavily typed code is still unreadable: all `any`, `as` casts, interfaces named `Props2`. This is narrower: ten specific patterns that turn a signature into something a teammate can read cold, six months out, without opening the implementation, and trust.
+That's the argument I am presenting in this post. Not "add more types." Plenty of heavily typed code is still unreadable: all `any`, `as` casts, interfaces named `Props2`. This is narrower: ten specific patterns that turn a signature into something a teammate can read cold, six months out, without opening the implementation, and trust.
 
 Most of these shipped in TypeScript within the last four years, which means plenty of frontend codebases haven't picked them up yet, not from resistance, just because a feature landing in a release note doesn't automatically show up in a team's habits. Some are old TypeScript wearing a sharper technique, not new syntax at all. What ties all ten together is that each one moves a fact a reader needs out of a sentence and into something the compiler is willing to enforce.
 
@@ -77,9 +77,9 @@ icons.settings.size; // still known to be `20`, not widened to `number`
 // } satisfies Record<IconName, { size: number; viewBox: string }>;
 ```
 
-The signature now documents two constraints in one line: `icons` can only have the three keys `IconName` allows (add a `banner` icon without updating the union and the object literal itself fails to compile[^1]), and each entry still reports its own literal `size`, not a widened `number`. A plain type annotation on `icons` would have gotten the closed key set but lost the literals; the looser `Record<string, ...>` from the first example gets the literals but not the closed set. `satisfies` is the only one of the three that keeps both.
+The code above reads as `icons` can only have the three keys `IconName` allows (add a `banner` icon without updating the union and the object literal itself fails to compile[^1]), and each entry still reports its own literal `size`, not a widened `number`. A plain type annotation on `icons` would have gotten the closed key set but lost the literals; the looser `Record<string, ...>` from the first example gets the literals but not the closed set. `satisfies` is the only one of the three that keeps both.
 
-## 2. `const` type parameters: stop sprinkling `as const` everywhere
+## 2. `const` type parameters
 
 Pass an array or object into a generic function, and TypeScript widens it: `["a", "b"]` becomes `string[]`, not the tuple `["a", "b"]`. For years the workaround was `as const` at every call site, a small ritual that works but adds noise the reader has to filter out.
 
@@ -94,11 +94,13 @@ getNamesExactly({ names: ["Milo", "Otis"] });
 // return type: readonly ["Milo", "Otis"] — no `as const` at the call site
 ```
 
-The signature now documents the contract directly: whatever you pass keeps its literal shape, guaranteed by the function itself rather than by every caller remembering a habit. It shows up in small custom hooks constantly. A `useToggle` that should return the precise tuple `[boolean, () => void]`, not a loosely typed array, benefits from exactly this. No one has to dig through three call sites to spot the one that skipped the annotation.
+Whatever you pass keeps its literal shape, guaranteed by the function definition rather than by every caller remembering . It shows up in small custom hooks constantly. A `useToggle` that should return the precise tuple `[boolean, () => void]`, not a loosely typed array, benefits from this. 
 
 ## 3. Discriminated unions with exhaustive checks: a state machine in the type
 
-Loading states are the classic frontend mess: `{ loading: boolean, data?: T, error?: string }`, where `loading: true` and `error: "oops"` can both be true at once and nothing stops it. A discriminated union makes the states mutually exclusive and names each one:
+Loading states are the classic frontend mess: `{ loading: boolean, data?: T, error?: string }`, where `loading: true` and `error: "oops"` can both be true at once and nothing complains about it.
+
+A discriminated union makes the states mutually exclusive and names each one:
 
 ```ts
 type FetchState<T> =
@@ -121,7 +123,7 @@ function render(state: FetchState<User>) {
 }
 ```
 
-A picture helps here more than prose does:
+The state goes like this:
 
 ```mermaid
 ---
@@ -162,7 +164,7 @@ pickDefault(["a", "b"], "c"); // now a type error: "c" isn't in "a" | "b"
 
 The feature is small, but it makes the signature honest: `options` decides what `T` is, `fallback` just has to match it. That distinction used to live only in the author's head, which is exactly how a `useReducer` helper's initial-state type quietly gets widened by whatever the reducer's action union includes. The bug shows up as broken autocomplete three files from the actual cause, and takes real effort to trace back.
 
-## 5. `using` declarations: write cleanup where the resource is created
+## 5. `using` declarations
 
 Anything needing teardown (a subscription, an `AbortController`, a mutex) usually ends up in a `try`/`finally` block, cleanup logic physically far from setup. [TypeScript 5.2](https://devblogs.microsoft.com/typescript/announcing-typescript-5-2/) (August 24, 2023) added `using` declarations, implementing the TC39 Explicit Resource Management proposal:
 
@@ -178,7 +180,7 @@ function subscribeToResize(el: HTMLElement, onResize: () => void) {
 }
 ```
 
-`using` sits right next to the resource it disposes of. Compare that to the usual React effect pattern (`addEventListener` at the top of `useEffect`, `removeEventListener` twenty lines later in the cleanup function it returns), where a reader has to hold both ends in their head to confirm they match. `using` collapses that distance to zero, and it applies just as directly to a plain `addEventListener`/`removeEventListener` pair as it does to a `ResizeObserver`:
+`using` sits right next to the resource it disposes of. Compare that to the usual React effect pattern (`addEventListener` at the top of `useEffect`, `removeEventListener` twenty lines later in the cleanup function it returns), where someone reading the code has to hold both ends in their head to confirm they match. `using` collapses that distance to zero, and it applies just as directly to a plain `addEventListener`/`removeEventListener` pair as it does to a `ResizeObserver`:
 
 ```ts
 function onOutsideClick(el: HTMLElement, onOutside: () => void) {
@@ -198,9 +200,9 @@ function onOutsideClick(el: HTMLElement, onOutside: () => void) {
 
 The listener that gets removed is guaranteed to be the same reference that got added, because they're declared four lines apart instead of on opposite ends of a component. That's the actual bug `using` prevents here: a `removeEventListener` call with a handler that's been re-created since the matching `addEventListener`, which silently leaves the old listener attached forever. One setup note before you reach for it: `Symbol.dispose` isn't in TypeScript's default `lib`, so this won't compile until your `tsconfig.json`'s `lib` array includes `"esnext.disposable"` (or the broader `"esnext"`). A self-documenting snippet that fails to build on paste isn't documenting anything. It's still early in frontend code specifically, but as more browser and Node APIs pick up `Symbol.dispose`, expect it to spread past the toy examples.
 
-## 6. Branded types: make the type name carry the domain meaning
+## 6. Branded types
 
-TypeScript's structural typing is usually a feature: two objects with the same shape are the same type, no ceremony. For IDs, that's a liability. `UserId` and `OrderId` are both `string` underneath, so nothing stops you passing one where the other belongs. Branded types close that gap by attaching a fake, compile-time-only tag: a lighter, dependency-free version of the same idea that [Effect's `Brand` module](https://effect.website/docs/code-style/branded-types/) formalizes with its own runtime constructors and validation built in. The snippet below is the plain-TypeScript version, not Effect's API:
+TypeScript's structural typing is usually a feature: two objects with the same shape are the same type. For IDs, that's a liability. `UserId` and `OrderId` can. be both `string` underneath, so nothing stops you passing one where the other belongs. Branded types fixes that by attaching a fake, compile-time-only tag.
 
 ```ts
 type Brand<T, B extends string> = T & { readonly __brand: B };
@@ -234,7 +236,7 @@ render(sanitize(userComment)); // fine — sanitize() is the only way to produce
 
 Nobody has to leave a comment reading `// make sure this is sanitized first` above `render`. The signature already refuses to compile without it.
 
-## 7. Template literal types: typed strings that read like an API
+## 7. Template literal types
 
 String-shaped values (event names, route paths, CSS custom properties) are usually just `string`, which throws away a pattern a reader could otherwise see at a glance. Template literal types let the type carry that pattern. The [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html) builds a typed event API this way:
 
@@ -280,7 +282,7 @@ function Dropdown<T,>({ items, onSelect, labelFor }: DropdownProps<T>) {
 
 (The trailing comma after `T` isn't a typo: in a `.tsx` file, `<T>` alone reads as a JSX tag, so the comma disambiguates it.) Call `<Dropdown items={users} onSelect={...} labelFor={...} />` and TypeScript infers `T` as `User` for that call, then holds every prop to it. Compare that to the usual fallback when generics feel like too much ceremony: typing `items` as `any[]`, which compiles but tells a new teammate nothing about what the component supports. Read the generic signature once, and you know `Dropdown` works with any item type, not just whichever one an earlier version hardcoded.
 
-## 9. `ComponentPropsWithoutRef`: a props type that doesn't overpromise
+## 9. `ComponentPropsWithoutRef`
 
 Wrapping a native element is common: a custom `Button` around `<button>`. It's tempting to grab all its props with `ComponentProps<'button'>`. But that type includes a `ref` prop, implying the wrapper forwards it. If it doesn't, that's a silent lie in the signature: a caller passes `ref`, expects DOM access, and gets nothing, because the wrapper never spread it down. The [React TypeScript Cheatsheet](https://github.com/typescript-cheatsheets/react) recommends `ComponentPropsWithoutRef` for exactly this reason:
 
@@ -296,7 +298,7 @@ function Button({ variant = "primary", ...rest }: ButtonProps) {
 
 If `Button` later grows a real `forwardRef`, the type swaps to `ComponentPropsWithRef`. That one-word change is the whole changelog entry. The props type tells the truth about ref support without a sentence of prose, and it tells that truth at every call site at once, which a comment on the component definition alone never could.
 
-## 10. Type predicates: narrowing that survives a function call
+## 10. Type predicates
 
 TypeScript narrows types automatically inside an `if` block, but that narrowing doesn't survive a function call by default. 
 
@@ -336,10 +338,10 @@ function greet(u: MaybeUser) {
 
 The `u is User` return type is a documented promise: call this, get `true` back, and the compiler treats `u` as `User` from there. A plain boolean can't make that promise. And the same signature composes free with `Array.prototype.filter`, so `users.filter(isValidUser)` narrows the whole array to `User[]` in one line. That's where this pattern earns its keep most in frontend code: validating a list of maybe-null form entries or API results before rendering them.
 
-## The honest caveat
+## Wrapping up
 
-None of this replaces comments outright. Types document shape and contract: what a value can be, what a function accepts, what states exist. They say nothing about why: why this endpoint retries three times and not five, why this component exists instead of reusing an older one, why one edge case matters to one particular customer. That's still prose's job, and a good comment explaining a business reason is worth keeping right where it is.
+None of these patterns replaces comments outright. Types document shape and contract: what a value can be, what a function accepts, what states exist. They say nothing about why: why this endpoint retries three times and not five, why this component exists instead of reusing an older one, why one edge case matters to one particular customer. That's still a comment's job, and a good comment explaining a business reason is worth keeping right where it is.
 
-What these ten patterns do is narrow the space where a comment is your only option. Each one pushes a fact (this string is one of these exact values, this ID can't be confused with that one, this component takes any item type, this ref either forwards or doesn't) out of a sentence that can drift and into a signature the compiler checks on every build. The compiler doesn't get tired, doesn't forget context, and doesn't skip a re-check because the deadline is close. That's the actual advantage over prose: the testimony gets cross-examined every build, and a comment never does.
+What these ten patterns do is narrow the space where a comment is your only option. Each one pushes a fact out of a sentence that can drift and into a signature the compiler checks on every build. The compiler doesn't get tired and doesn't skip a re-check because the deadline is close. That's the actual advantage over code comments.
 
 [^1]: `satisfies` performs the same excess-property check on object literals that a normal type annotation would. TypeScript's own team has discussed this exact mechanic (whether an unlisted key like `"banner"` should error) in [microsoft/TypeScript#52999](https://github.com/microsoft/TypeScript/issues/52999).

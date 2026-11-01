@@ -14,7 +14,7 @@ draft: false
 
 Hi, I'm Chris Bautista — a frontend engineer who specializes in accessible, production-grade web interfaces. <!--more-->
 
-Most of my recent work sits at the intersection of accessibility (WCAG 2.1 AA) and modern frontend engineering: auditing components for screen reader and keyboard support, fixing real-world issues like focus traps, missing alt text, and unlabeled controls, and writing about what I learn along the way so other developers can skip the trial and error.
+My recent posts are about accessibility (WCAG 2.1 AA) and modern frontend engineering: auditing components for screen reader and keyboard support, fixing real-world issues like focus traps, missing alt text, and unlabeled controls, and writing about what I learn along the way so other developers can skip the trial and error. 
 
 ## What I work with
 

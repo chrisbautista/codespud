@@ -11,9 +11,9 @@ featured_image_attribution: "keyboard users carry the web; the Tab key took the 
 tags: [accessibility, web development]
 draft: false
 ---
-The [European Accessibility Act](https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en) turns one tomorrow. It took force on 28 June 2025. For many teams it was the first hard deadline they had ever faced for this work — e-commerce, banking, transport, ticketing, and telecom, across all 27 EU countries.
+The [European Accessibility Act](https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en) turns one tomorrow. It took force on 28 June 2025. For many teams it was the first hard deadline they had ever faced for this work: e-commerce, banking, transport, ticketing, and telecom, across all 27 EU countries.
 
-A year on, the same reflex persists — and it still doesn't work. A team bolts an [accessibility widget](https://www.hintogroup.eu/en/blog/digital-accessibility-when-widget-no-longer-enough-and-what-actually-needed) into the corner of the page: a floating icon that swears it fixes accessibility in one click. **It does not**. Here is why, and here is what I do instead.
+A year on, the same reflex persists, and it still doesn't work. A team bolts an [accessibility widget](https://www.hintogroup.eu/en/blog/digital-accessibility-when-widget-no-longer-enough-and-what-actually-needed) into the corner of the page: a floating icon that swears it fixes accessibility in one click. **It does not**. Here is why, and here is what I do instead.
 
 ## A widget is a sticker over a crack
 
@@ -50,7 +50,7 @@ Three of those boxes catch most of what I find. None need a widget. They need ma
 
 ## The dull CSS that does the work
 
-[WCAG 2.2](https://www.w3.org/TR/WCAG22/) shipped on 5 October 2023 and added [nine new criteria](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/). Most are boring — deliberately. They turn good intentions into numbers you can check.
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) shipped on 5 October 2023 and added [nine new criteria](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/). Most are boring, deliberately. They turn good intentions into numbers you can check.
 
 ### Focus first
 
@@ -63,7 +63,7 @@ This is still the worst line of CSS on the web:
 }
 ```
 
-People strip the ring because it looks untidy on a mouse click. Don't delete it — show it to the people who need it. The `:focus-visible` pseudo-class fires only when the browser judges a ring would help, which means keyboard use and not a stray click ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible)).
+People strip the ring because it looks untidy on a mouse click. Don't delete it: show it to the people who need it. The `:focus-visible` pseudo-class fires only when the browser judges a ring would help, which means keyboard use and not a stray click ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/:focus-visible)).
 
 ```css
 /* Quiet for mouse clicks, loud for keyboard users. */
@@ -92,7 +92,7 @@ Twenty-four pixels is the floor, not the goal. I go bigger for the main action. 
 
 ### Use the element, not the costume
 
-The cheapest win is older than any guideline: use the right HTML. A real `<button>` takes focus, fires on `Enter` and `Space`, names itself to a screen reader, and joins the tab order for free. A `<div>` in costume gives you none of that until you wire up `tabindex`, key handlers, and an ARIA role by hand — and you will miss one.
+Using the right HTML element is the cheapest win there is, older than any guideline. A real `<button>` takes focus, fires on `Enter` and `Space`, names itself to a screen reader, and joins the tab order for free. A `<div>` in costume gives you none of that until you wire up `tabindex`, key handlers, and an ARIA role by hand. You will miss one.
 
 ```jsx
 // A costume. Skips the tab order, ignores Enter, silent to screen readers.
@@ -108,9 +108,9 @@ Same pixels. Worlds apart for anyone off the mouse. I have deleted many clever c
 
 The EAA carries real penalties, and within days of the deadline [French groups sent legal notices](https://www.inclusiveweb.co/accessibility-resources/eaa-wakeup-call) to big retailers. The fines are a good reason to care. They are not my reason. 
 
-My reason is - for example - a potential buyer who will reach a checkout screen. She drove the page by keyboard, reached the "Pay" button, pressed Enter — and nothing happened. It was a `<div>`. She tabbed back, tried again, then quietly closed the tab. No error, no fine, no record. Just a sale that never happened and a person told, without a word, that the site was not built for her.
+My reason is, for example, a potential buyer who will reach a checkout screen. She drove the page by keyboard, reached the "Pay" button, pressed Enter, and nothing happened. It was a `<div>`. She tabbed back, tried again, then quietly closed the tab. No error, no fine, no record. Just a sale that never happened and a person told, without a word, that the site was not built for her.
 
-That is what the widget hides. Roughly [one in five people lives with a disability](https://www.cdc.gov/disability-and-health/articles-documents/infographic-adults-with-disabilities-ethnicity-and-race.html), and many more are neurodiverse. Build for them and the work pays everyone back — the parent holding a baby and a phone, the commuter in glare, the person whose trackpad just died. A focus ring helps the power user. A 24-pixel target helps every thumb. Here the edge case makes the center better.
+That is what the widget hides. Roughly [one in five people lives with a disability](https://www.cdc.gov/disability-and-health/articles-documents/infographic-adults-with-disabilities-ethnicity-and-race.html), and many more are neurodiverse. Build for them and the work pays everyone back: the parent holding a baby and a phone, the commuter in glare, the person whose trackpad just died. A focus ring helps the power user. A 24-pixel target helps every thumb. Here the edge case makes the center better.
 
 <figure>
 <img src="/blog/infograph-adults-disabilities-ethnicity-race.png" alt="Adults with disabilities: Ethinicity and Race">

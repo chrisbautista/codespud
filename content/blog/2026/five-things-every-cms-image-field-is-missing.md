@@ -1,12 +1,11 @@
 ---
-title: Five Things Every CMS Image Field Needs
+title: Four Things Every CMS Image Field Needs
 author: chris
 type: post
 date: 2026-08-04 08:29:00+00:00
-url: /2026/five-things-every-cms-image-field-is-missing/
+url: /2026/things-every-cms-image-field-is-missing/
 redirect_from:
-  - /five-things-every-cms-image-field-is-missing/
-featured_image: "/blog/cms-image-field-five-orbiting-chips-hero.png"
+  - /things-every-cms-image-field-is-missing/
 tags: [accessibility, tooling, web development]
 draft: false
 ---
@@ -17,16 +16,16 @@ They take a file, then hand you a single box to type an alt attribute into. That
 
 Three real media libraries make the pattern easy to spot.
 
-![WordPress's Attachment Details panel, showing separate Title, Caption, and Alt Text fields that are all saved once per file.](/blog/media-library-wordpress.png)
-*WordPress: three separate text fields, one saved value each, no per-placement override.*
+![Showing separate Title, Caption, and Alt Text fields that are all saved once per file.](/blog/media-library-wordpress.png)
+*Three separate text fields, one saved value each, no per-placement override.*
 
-![A Contentful-style asset editor, showing a single Description field used as both caption and alt text for every entry that links the file.](/blog/media-library-contentful.png)
-*Contentful: one Description field doing alt text's job, same everywhere the asset appears.*
+![Asset editor, showing a single Description field used as both caption and alt text for every entry that links the file.](/blog/media-library-contentful.png)
+*One Description field doing alt text's job, same everywhere the asset appears.*
 
-![A Sanity Studio-style image field, showing a hotspot circle on the thumbnail next to a single, still-empty Alt Text box below it.](/blog/media-library-sanity.png)
-*Sanity: a hotspot for cropping, but still just one alt text box underneath it.*
+![Image field, showing a hotspot circle on the thumbnail next to a single, still-empty Alt Text box below it.](/blog/media-library-sanity.png)
+*A hotspot for cropping, but still just one alt text box underneath it.*
 
-The model might look like this,
+For the previous examples, the model might look like this,
 ```json
 {
   "asset": "photo-042.jpg",
@@ -44,8 +43,7 @@ Here's what I'd want added into the metadata every time an image is uploaded.
 1. [Alt text that travels with the placement](#o-alt-travels)
 2. [A field that asks what the image is for, before what to call it](#o-ask-first)
 3. [Focal points, not fixed crops](#o-focal-point)
-4. [Responsive variants and modern formats, generated once](#o-responsive-formats)
-5. [Lazy loading and reserved space, by default](#o-lazy-reserved)
+4. [Lazy loading and reserved space, by default](#o-lazy-reserved)
 
 <h2 id="o-alt-travels">Alt text that travels with the placement</h2>
 
@@ -105,34 +103,9 @@ flowchart TD
     A --> D[Tall mobile card]
 ```
 
-*Same file, same hotspot, three crops that all keep the subject in frame.*
+*Same file, same hotspot, three crops that keeps what is important in frame.*
 
 It's a small piece of metadata, but it's the difference between an image library that scales with new templates and one that generates a support ticket every time somebody adds a layout.
-
-<h2 id="o-responsive-formats">Responsive variants and modern formats, generated once</h2>
-
-Every camera exports huge files by default, and most editors upload exactly what the camera gave them.
-
-(An aside I'll allow myself: half of every media library I've ever opened is forty-megapixel originals nobody resized. That's a rant about photographer habits, not a CMS problem, so I'll leave it alone.)
-
-The [2024 Web Almanac's media chapter](https://almanac.httparchive.org/en/2024/media) found that half of pages ship their largest image at a size the Almanac's own analysis calls likely bigger than a mobile screen can display.
-
-The CMS's job is to not care. One upload should produce a set of width variants and hand the browser a `srcset` and `sizes` pair so it can pick the right one, which is what [MDN's responsive images guide](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images) describes.
-
-Format selection can work the same way. An image CDN can inspect the browser's `Accept` header and serve AVIF or WebP instead of the original JPEG, [using whatever the browser will actually take](https://web.dev/articles/image-cdns).
-
-```mermaid
-flowchart TD
-    A[One upload, full resolution] --> B["Generate width variants (400w / 800w / 1200w / 1600w)"]
-    B --> C{Browser Accept header}
-    C -->|AVIF supported| D[Serve AVIF]
-    C -->|WebP supported| E[Serve WebP]
-    C -->|Fallback| F[Serve JPEG]
-```
-
-*One upload, one pipeline. The browser negotiates its own format from there.*
-
-None of that is a UI we need to build. It's plumbing, and it belongs in the backend and infrastructure of the upload button, not something a user needs to select.
 
 <h2 id="o-lazy-reserved">Lazy loading and reserved space, by default</h2>
 
@@ -164,7 +137,7 @@ flowchart TD
 
 *One branch for the hero, one for everything else. Both still reserve their space.*
 
-Both belong in whatever template renders the image, generated automatically from data the CMS already has, rather than left for an editor to remember on image two hundred.
+Both belong in whatever template renders the image, generated automatically from data the CMS already has instead of leaving it the browser to fill in later when image is loaded which is a step too late. 
 
 ## What a boring image field buys you
 
@@ -174,7 +147,6 @@ None of these five properties take much code once a platform already has the und
 - a default alt with a per-placement override
 - a role-first prompt
 - a focal point
-- generated variants in modern formats
 - lazy loading with reserved space
 
 ### The image metadata we want
@@ -184,20 +156,17 @@ None of these five properties take much code once a platform already has the und
   "altDefault": "Team standup, April 2026",
   "hotspot": { "x": 0.52, "y": 0.38 },
   "variants": ["400w", "800w", "1200w", "1600w"],
-  "formats": ["avif", "webp", "jpeg"],
   "loading": "lazy",
   "placements": {
     "blog-hero": { "role": "decorative", "alt": "" },
-    "about-page-thumbnail": { "role": "informative", "alt": "Five of us at the whiteboard" }
+    "about-page-thumbnail": { "role": "informative", "alt": "Our team of five working at the whiteboard" }
   }
 }
 ```
 
-*That's the whole field: five ideas from this post, one small schema. Nothing in it is exotic. It's just more than a filename and a text box.*
+*That's the all the metadata: four suggestions from this post, one small schema. Just slightly more than the usual filename and alt text.*
 
-What they buy you is an image pipeline that doesn't depend on every editor remembering every rule on every upload, because the rules live in the field instead of in someone's memory.
-
-Build it once, and every image after that inherits it for free.
+What they give you is an image pipeline that doesn't depend on every editor remembering every rule on every upload, because the rules live in the field instead of in someone's memory.
 
 Happy building!
 

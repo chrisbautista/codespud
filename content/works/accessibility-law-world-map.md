@@ -12,15 +12,15 @@ draft: false
 
 > Not for legal advice. Study aide for CPACC exam
 
-An interactive map showing which accessibility instruments apply in which jurisdiction, seeded from Domain III of the CPACC Content Outline. Select a country on the map or a row in the table to see what's recorded against it — a jurisdiction also inherits everything recorded against its parent (Ontario through Canada, French Guiana through France).
+An interactive map showing which accessibility instruments apply in which jurisdiction, seeded from Domain III of the CPACC Content Outline. Select a country on the map or a row in the table to see what's recorded against it. A jurisdiction also inherits everything recorded against its parent (Ontario through Canada, French Guiana through France).
 
-An unmarked country means the dataset has no entry for it, not that no accessibility law exists there. I have to be clear with that distinction. 
+An unmarked country means the dataset has no entry for it, not that no accessibility law exists there.
 
 ## Data
 
-`data.json` is the only file meant to be edited routinely — jurisdictions, instruments, and a `verifiedOn` date marking when the tool last checked the claim against its source, never when the law itself was enacted. Each entry is tagged `cpacc-outline` (transcribed, unchecked) or `primary` (checked against the statute or ratification record, with a required source URL).
+`data.json` is the only file meant to be edited routinely: jurisdictions, instruments, and a `verifiedOn` date marking when the tool last checked the claim against its source, never when the law itself was enacted. Each entry is tagged `cpacc-outline` (transcribed, unchecked) or `primary` (checked against the statute or ratification record, with a required source URL).
 
-The basemap (`geometry.json`) is generated once from [Natural Earth](https://www.naturalearthdata.com/) 1:110m data via [world-atlas](https://github.com/topojson/world-atlas) — public domain, and never hand-edited.
+The basemap (`geometry.json`) is generated once from [Natural Earth](https://www.naturalearthdata.com/) 1:110m data via [world-atlas](https://github.com/topojson/world-atlas), public domain, and never hand-edited.
 
 ## Notes
 

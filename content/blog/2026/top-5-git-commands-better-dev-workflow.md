@@ -7,22 +7,22 @@ url: /2026/top-5-git-commands-better-dev-workflow/
 redirect_from:
   - /top-5-git-commands-better-dev-workflow/
 featured_image: "/blog/git-two-hooks-hero.png"
-featured_image_attribution: "My whole git workflow hangs on two hooks. The other five are still in the wrapper."
 tags: [git, tooling, cli, productivity]
 draft: false
 ---
 
-I'll say it plainly: my entire git workflow runs on two commands.
+My entire git workflow runs on two commands.
 
-`git stash` when I need to get out of the way. `git checkout` when I need to get somewhere else.
+- `git stash` when I need to get out of the way. 
+- `git checkout` when I need to get somewhere else.
 
-No aliases, no muscle-memory shortcuts, no clever `bisect` story about the regression I hunted down in fifteen minutes. Just stash and checkout, over and over, for years, because they cover almost everything a normal day asks for.
+No aliases, no muscle-memory shortcuts, no clever `bisect` story about the regression I hunted down in fifteen minutes. Just stash and checkout for years, because they cover almost everything a normal day asks for.
 
 But "almost" is doing a lot of work in that sentence.
 
-The five commands below are what I've started reaching for instead, because each one quietly does a job I'd been solving by hand without noticing it was a job.
+The five commands below are what I've started reaching for instead, because each accomplishes tasks I had to manually do in some hacky way.
 
-None of them are exotic. They've all shipped in git for years, sitting one `--help` away, waiting for someone to actually read the manual instead of pattern-matching off whatever worked last time.
+All of these commands shipped in git for years. You can call each with `--help` for more comprehensive information. 
 
 Consider this a shortlist for anyone else who's been getting by on two verbs when git actually offers a whole vocabulary.
 
@@ -36,7 +36,7 @@ Consider this a shortlist for anyone else who's been getting by on two verbs whe
 
 <h2 id="o-switch">git switch</h2>
 
-`git checkout` used to do three unrelated jobs: switch branches, restore files, and detach `HEAD` for a look around.
+`git checkout` does three unrelated jobs: switch branches, restore files, and detach `HEAD` for a look around.
 
 Git 2.23 split that pile in two, and [`git switch`](https://git-scm.com/docs/git-switch) got the branch-switching half (detaching `HEAD` came along with it, since it's a special case of switching).
 
@@ -45,9 +45,9 @@ git switch main
 git switch -c fix/leaky-modal
 ```
 
-The difference from `checkout` is narrow but real. `switch` only touches branches, so it refuses to guess when you type a filename instead of a branch name, which is exactly the ambiguity that used to eat an afternoon. `git switch -` even swaps back to your previous branch, the same trick as `cd -`.
+The difference from `checkout` is that `switch` only touches branches, so it refuses to guess when you type a filename instead of a branch name, which is exactly the ambiguity that used to eat an afternoon. `git switch --` even swaps back to your previous branch, the same trick as `cd --`.
 
-`switch` won't guess what you meant, and after typing it forty times a day, I've come to prefer that certainty. Old habits still work, since `checkout` isn't going anywhere, but `switch` is the one I reach for now.
+`switch` won't guess what you meant, and after typing it often I've come to prefer that certainty. Old habits still work, since `checkout` isn't going anywhere, but `switch` is the one I reach for now.
 
 **Use case**
 
@@ -68,9 +68,14 @@ git restore --staged app.js
 git restore --source=HEAD~2 app.js
 ```
 
-Where this earns its keep is the `--staged` flag. It unstages a file without touching your working copy, which used to mean memorizing `git reset HEAD -- <file>` and hoping you got the argument order right.
+Where this works best is with `--staged` flag. It unstages a file without touching your working copy, which used to mean memorizing `git reset HEAD -- <file>` and hoping you got the argument order right.
 
-`restore` reads like what it does. `reset` never did, not for anyone who wasn't already fluent in git's plumbing. Splitting the two commands means the name tells you which side of the change you're touching, the index or the working file, instead of leaving you to remember which flags do which.
+git restore operates on three distinct locations in your repository: the Source (where the clean content is pulled from), the Staging Area (index), and the Working Tree (your local files).By controlling --staged and --worktree, you determine which destination gets modified, while --source (-s) dictates where the snapshot is pulled from.
+
+`git restore` reads like what it does. `reset` and `checkout` sounds alien for new users, not for anyone who wasn't already fluent in git's plumbing. 
+
+Unlike `checkout`, `restore` focuses strictly on files, eliminating the risk of accidentally switching branches.
+
 
 **Use case**
 
@@ -117,9 +122,9 @@ git bisect bad
 git bisect good v1.4.0
 ```
 
-Git checks out a commit halfway between the two, you test it, and you tell it `good` or `bad`. It halves the range again. A hundred commits collapses to about seven guesses.
+Confused? `git bisect` is simply Git running this exact game of "higher or lower" for you. Instead of guessing commit hashes by hand, Git checks out the code at the midpoint, lets you test it, and waits for your answer.
 
-Hand it a script instead of a human, with `git bisect run ./test.sh`, and it walks the whole search on its own while you make coffee. The only real skill is picking a good `good` commit, far enough back that you're certain the bug wasn't there yet.
+The coolest part of `git bisect` is that if you have an automated script or unit test that detects the bug (returning 0 for success and non-zero for failure), you don't even have to test it manually. One gotcha to watch for: if a commit can't be tested for reasons unrelated to the bug (e.g. it doesn't build), have your script exit with code 125 instead of a generic non-zero. That tells `git bisect` to skip the commit rather than mark it "bad," which would otherwise throw off the search.
 
 **Use case**
 
@@ -172,7 +177,7 @@ None of this makes `stash` or `checkout` obsolete.
 
 I still reach for both most days, and I probably always will. What's changed is that they're no longer the only tools on the bench: `switch` and `restore` for the everyday moves, `worktree` for when two branches need to exist at once, `bisect` for the bug I can't just eyeball, `reflog` for the moment I do something I can't undo any other way.
 
-Pick one from this list and use it on purpose this week. That's a smaller commitment than relearning your whole workflow, and it's the only way any of these actually stick.
+Pick one from this list and use it on purpose this week. 
 
 Start with whichever one solves a problem you already have. If you keep stashing to switch branches, that's `worktree`. If you keep losing work to a bad `reset --hard`, that's `reflog`. The rest will follow once one of them earns your trust.
 
