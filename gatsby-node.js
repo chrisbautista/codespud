@@ -73,32 +73,24 @@ exports.createPages = ({ graphql, actions }) => {
       return post.node.frontmatter.contentType !== "works" && post.node.frontmatter.draft !== "true"
     })
 
-    blogs.forEach((post, index) => {
-      const previous = index === blogs.length - 1 ? null : blogs[index + 1].node
-      const next = index === 0 ? null : blogs[index - 1].node
-
+    blogs.forEach(post => {
       createPage({
         path: post.node.fields.slug,
         component: blogPost,
         context: {
           slug: post.node.fields.slug,
-          tags: post.node.frontmatter.tags,
-          previous,
-          next,
+          tags: post.node.frontmatter.tags || [],
         },
       })
     })
 
-    works.forEach((post, index) => {
-      const previous = index === works.length - 1 ? null : works[index + 1].node
-      const next = index === 0 ? null : works[index - 1].node
+    works.forEach(post => {
       createPage({
         path: `${post.node.fields.slug}`,
         component: blogPost,
         context: {
           slug: `${post.node.fields.slug}`,
-          previous,
-          next,
+          tags: [],
         },
       })
     })

@@ -29,7 +29,7 @@ const ThemeToggle = () => {
       onClick={toggle}
       aria-pressed={isDark === true}
       aria-label="Toggle dark mode"
-      className="flex h-8 w-8 items-center justify-center rounded border border-slate-300 text-slate-600 transition-colors duration-200 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:text-slate-100"
+      className="flex h-11 w-11 items-center justify-center rounded border border-edge text-muted transition-colors duration-200 hover:text-ink"
     >
       {/* moon (shown in light mode) / sun (shown in dark mode) */}
       <svg

@@ -26,11 +26,11 @@ function Biography() {
 
   const { author, social } = data.site.siteMetadata
   const socialLinkClass =
-    "inline-flex h-8 w-8 items-center justify-center text-slate-500 transition-colors duration-200 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+    "inline-flex h-11 w-11 items-center justify-center text-muted transition-colors duration-200 hover:text-ink"
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+      <p className="flex items-center gap-2 text-sm text-muted">
         <GatsbyImage
           image={getImage(data.avatar)}
           alt=""

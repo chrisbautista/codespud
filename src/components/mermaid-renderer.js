@@ -35,8 +35,7 @@ export default function useMermaid(containerRef) {
       const details = document.createElement("details")
       const summary = document.createElement("summary")
       summary.textContent = "Diagram source"
-      summary.className =
-        "cursor-pointer font-mono text-xs text-slate-500 dark:text-slate-400"
+      summary.className = "cursor-pointer text-sm text-muted"
       details.appendChild(summary)
 
       figure.appendChild(host)
@@ -51,12 +50,26 @@ export default function useMermaid(containerRef) {
       try {
         const mermaid = (await import("mermaid")).default
         if (cancelled) return
-        const dark = document.documentElement.classList.contains("dark")
+        const css = getComputedStyle(document.documentElement)
+        const v = name => css.getPropertyValue(name).trim()
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
-          theme: dark ? "dark" : "neutral",
-          fontFamily: "JetBrains Mono Variable, ui-monospace, monospace",
+          theme: "base",
+          // Colours come from the site tokens so diagrams follow light/dark.
+          themeVariables: {
+            darkMode: document.documentElement.classList.contains("dark"),
+            background: v("--paper"),
+            primaryColor: v("--tint"),
+            primaryTextColor: v("--ink"),
+            primaryBorderColor: v("--edge"),
+            lineColor: v("--muted"),
+            secondaryColor: v("--tint"),
+            tertiaryColor: v("--paper"),
+            textColor: v("--ink"),
+            fontFamily: "Literata Variable, Georgia, serif",
+          },
+          fontFamily: "Literata Variable, Georgia, serif",
         })
         for (const item of diagrams) {
           try {

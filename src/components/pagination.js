@@ -2,7 +2,7 @@ import React from "react"
 import { Link } from "gatsby"
 
 const linkClass =
-  "font-mono text-sm text-slate-600 underline underline-offset-4 transition-colors duration-200 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
+  "inline-flex min-h-11 items-center text-base text-muted underline underline-offset-4 transition-colors duration-200 hover:text-ink"
 
 const Pagination = ({
   numPages,
@@ -19,7 +19,7 @@ const Pagination = ({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-12 flex items-center justify-between border-t border-slate-200 pt-6 dark:border-slate-800"
+      className="mt-12 flex items-center justify-between border-t border-divider pt-6"
     >
       <span>
         {!isFirst && (
@@ -30,7 +30,7 @@ const Pagination = ({
       </span>
       <span
         aria-current="page"
-        className="font-mono text-sm text-slate-500 dark:text-slate-400"
+        className="text-sm tabular-nums text-muted"
       >
         {currentPage} / {numPages}
       </span>

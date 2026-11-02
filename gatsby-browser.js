@@ -1,3 +1,5 @@
-import "@fontsource-variable/inter"
+import "@fontsource/young-serif"
+import "@fontsource-variable/literata"
+import "@fontsource-variable/literata/wght-italic.css"
 import "@fontsource-variable/jetbrains-mono"
 import "./src/styles/global.css"

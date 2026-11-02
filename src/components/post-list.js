@@ -2,7 +2,7 @@ import React from "react"
 
 import PostListItem from "./post-list-item"
 
-// Chronological post list grouped under mono year headings.
+// Chronological post list grouped under year headings.
 // `posts` is the allMarkdownRemark edges array ({ node } items), sorted by date DESC.
 const PostList = ({ posts }) => {
   const byYear = []
@@ -17,14 +17,18 @@ const PostList = ({ posts }) => {
   })
 
   return byYear.map(group => (
-    <section key={group.year} aria-labelledby={`year-${group.year}`}>
+    <section
+      key={group.year}
+      aria-labelledby={`year-${group.year}`}
+      className="mb-14 grid gap-4 sm:grid-cols-[minmax(7rem,12rem)_minmax(0,1fr)] sm:gap-x-8"
+    >
       <h2
         id={`year-${group.year}`}
-        className="border-b border-slate-200 pb-2 pt-8 font-mono text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400"
+        className="font-display text-year font-normal text-muted lining-nums sm:sticky sm:top-6 sm:self-start"
       >
         {group.year}
       </h2>
-      <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+      <ul className="grid gap-1">
         {group.nodes.map(node => (
           <PostListItem key={node.fields.slug} node={node} />
         ))}

@@ -2,27 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/* Cobalt tokens. Light is the default; `.dark` is set before first    */
+/* paint by gatsby-ssr.js. Contrast numbers are in tailwind.config.js. */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #0f172a;
+  --signal: #2540d9;
+  --muted: #475569;
+  --tint: #f3f5f9;
+  --edge: #77839a;
+  --divider: #dfe3ea;
+}
+
+.dark {
+  color-scheme: dark;
+  --paper: #0b1020;
+  --ink: #e6eaf2;
+  --signal: #9db2ff;
+  --muted: #a3aec2;
+  --tint: #121a30;
+  --edge: #6b7790;
+  --divider: #232d46;
+}
+
+/* Keep anchor links and focused elements clear of the fixed bottom bar. */
+html {
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+}
+
 @layer base {
   body {
-    @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-200 font-sans;
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    /* .full-width uses 100vw, which includes the scrollbar */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-slate-900 ring-offset-2 ring-offset-white rounded-sm dark:ring-slate-100 dark:ring-offset-slate-950;
+    @apply rounded-sm outline-none ring-2 ring-signal ring-offset-2 ring-offset-paper;
   }
 
   ::selection {
-    @apply bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950;
+    @apply bg-signal text-paper;
   }
 
   kbd {
-    @apply font-mono text-xs border border-slate-300 dark:border-slate-700 rounded px-1 py-0.5 bg-slate-50 dark:bg-slate-900;
+    @apply rounded border border-edge bg-tint px-1 py-0.5 font-mono text-xs;
   }
 }
 
 @layer components {
   .skip-link {
-    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:text-slate-900 dark:focus:bg-slate-950 dark:focus:text-slate-100;
+    @apply sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:text-ink;
   }
 
   /* gatsby-remark-autolink-headers (className: heading-anchor) */
@@ -32,57 +86,80 @@
     position: relative;
   }
 
-  a.heading-anchor {
-    @apply absolute -left-6 top-0 bottom-0 flex items-center font-mono font-normal text-slate-500 no-underline opacity-0 transition-opacity duration-200 dark:text-slate-400;
+  .prose a.heading-anchor {
+    @apply absolute -left-6 top-0 bottom-0 flex items-center font-normal text-muted no-underline opacity-0 transition-opacity duration-200;
   }
 
   .prose h2:hover a.heading-anchor,
   .prose h3:hover a.heading-anchor,
   .prose h4:hover a.heading-anchor,
-  a.heading-anchor:focus-visible {
+  .prose a.heading-anchor:focus-visible {
     @apply opacity-100;
   }
 
   .copy-code-btn {
-    @apply absolute right-2 top-2 z-10 rounded border border-slate-300 bg-white px-2 py-1 font-mono text-xs text-slate-600 opacity-0 transition-opacity duration-200 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-slate-100;
+    @apply absolute right-2 top-2 z-10 rounded border border-edge bg-paper px-2 py-1 text-xs text-muted opacity-0 transition-opacity duration-200 hover:text-ink;
   }
 
   .gatsby-highlight:hover .copy-code-btn,
   .copy-code-btn:focus-visible {
     @apply opacity-100;
   }
+
+  /* Small-screen bottom navigation (see src/components/menu.js). */
+  .bottom-bar {
+    @apply fixed inset-x-0 bottom-0 z-40 border-t border-divider bg-paper;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .bottom-spacer {
+    height: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Very short viewports (400% zoom, landscape phones): the bar scrolls with
+   the page instead of eating the screen. */
+@media (max-height: 30rem) {
+  .bottom-bar {
+    position: static;
+  }
+
+  .bottom-spacer {
+    display: none;
+  }
+
+  html {
+    scroll-padding-bottom: 0;
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* PrismJS theme — monochromatic-friendly, WCAG AA in both modes.     */
-/* Light tokens on slate-50; dark tokens on slate-900 (GitHub-based,  */
+/* PrismJS theme — cobalt surfaces, WCAG AA in both modes.            */
+/* Light tokens on --tint; dark tokens on --tint (GitHub-based,       */
 /* all >= 4.5:1 against their background).                            */
 /* ------------------------------------------------------------------ */
 
 :root {
-  --prism-bg: theme("colors.slate.50");
-  --prism-fg: theme("colors.slate.800");
-  --prism-border: theme("colors.slate.200");
+  --prism-bg: var(--tint);
+  --prism-fg: var(--ink);
+  --prism-border: var(--divider);
   --prism-comment: #57606a;
   --prism-keyword: #cf222e;
   --prism-string: #0a3069;
   --prism-function: #6639ba;
   --prism-number: #0550ae;
   --prism-tag: #116329;
-  --prism-highlight-line: theme("colors.slate.200");
+  --prism-highlight-line: #e3e8f3;
 }
 
 .dark {
-  --prism-bg: theme("colors.slate.900");
-  --prism-fg: theme("colors.slate.200");
-  --prism-border: theme("colors.slate.800");
   --prism-comment: #a3aab4;
   --prism-keyword: #ff7b72;
   --prism-string: #a5d6ff;
   --prism-function: #d2a8ff;
   --prism-number: #79c0ff;
   --prism-tag: #7ee787;
-  --prism-highlight-line: theme("colors.slate.800");
+  --prism-highlight-line: #1b2646;
 }
 
 .gatsby-highlight {
@@ -214,7 +291,7 @@ pre[class*="language-"] {
 }
 
 .img-demo {
-  @apply my-6 border border-dashed border-slate-300 p-4 dark:border-slate-700;
+  @apply my-6 border border-dashed border-edge p-4;
 }
 
 .img-demo img {

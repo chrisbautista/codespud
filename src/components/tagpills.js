@@ -15,7 +15,7 @@ export default function Tags({ tags, count }) {
         <Link
           key={tag}
           to={`/tags/${_.kebabCase(tag)}`}
-          className="rounded border border-slate-300 px-1.5 py-0.5 font-mono text-xs text-slate-600 transition-colors duration-200 hover:border-slate-500 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-slate-100"
+          className="rounded border border-edge px-2 py-1 text-xs leading-4 text-muted transition-colors duration-200 hover:border-ink hover:text-ink"
         >
           {tag}
         </Link>

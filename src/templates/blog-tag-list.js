@@ -12,11 +12,11 @@ const PerTagIndex = ({ data, pageContext }) => {
 
   return (
     <Layout title={siteTitle}>
-      <header className="border-b border-slate-200 pb-6 dark:border-slate-800">
-        <h1 className="font-mono text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+      <header className="border-b border-divider pb-6">
+        <h1 className="font-display text-3xl font-normal text-ink">
           #{tag}
         </h1>
-        <p className="mt-2 font-mono text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-2 text-sm text-muted">
           {totalCount} post{totalCount === 1 ? "" : "s"}
         </p>
       </header>

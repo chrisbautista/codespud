@@ -11,15 +11,13 @@ const WorksIndex = ({ data }) => {
 
   return (
     <Layout title={siteTitle}>
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Works
-        </h1>
-        <p className="mt-3 max-w-measure leading-relaxed text-slate-600 dark:text-slate-400">
+      <header>
+        <h1 className="font-display text-h1 font-normal text-ink">Works</h1>
+        <p className="mt-4 max-w-measure text-dek text-muted">
           Selected projects and client work — apps, plugins, and experiments.
         </p>
       </header>
-      <ul className="border-t border-slate-200 dark:border-slate-800">
+      <ul className="mt-12">
         {works.map(node => (
           <WorkRow key={node.id} node={node} />
         ))}

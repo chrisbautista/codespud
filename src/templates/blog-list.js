@@ -1,33 +1,56 @@
 import React from "react"
 import { graphql, Link } from "gatsby"
+import TagLinks from "../components/tag-links"
 
 import Layout from "../components/layout"
 import SEO from "../components/seo"
 import Pagination from "../components/pagination"
 import PostList from "../components/post-list"
-import Tags from "../components/tagpills"
 
-const Hero = ({ node }) => {
+const Hero = ({ node, tagline }) => {
   const {
     title,
-    date,
+    longDate,
     isoDate,
     featured_image,
     featured_image_attribution,
     tags,
   } = node.frontmatter
+  const shownTags = (tags || []).slice(0, 4)
 
   return (
-    <section aria-label="Latest post" className="mb-12">
-      <Link to={node.fields.slug} className="group block">
-        <p className="font-mono text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">
-          Latest · <time dateTime={isoDate}>{date}</time>
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 group-hover:underline underline-offset-4 dark:text-slate-100 sm:text-4xl">
+    <section aria-label="Latest post" className="mb-[4.5rem] mt-8 grid gap-4">
+      {tagline && <p className="max-w-measure italic text-muted">{tagline}</p>}
+      <h2 className="max-w-[20ch] font-display text-lede font-normal text-ink">
+        <Link
+          to={node.fields.slug}
+          className="decoration-signal decoration-[0.06em] underline-offset-[0.12em] hover:underline"
+        >
           {title}
-        </h2>
-        {featured_image && (
-          <span className="mt-6 block overflow-hidden border border-slate-200 dark:border-slate-800">
+        </Link>
+      </h2>
+      {node.excerpt && (
+        <p
+          className="max-w-measure text-dek text-muted"
+          dangerouslySetInnerHTML={{ __html: node.excerpt }}
+        />
+      )}
+      <p className="max-w-measure text-[0.9rem] text-muted">
+        <time dateTime={isoDate}>{longDate}</time>, {node.timeToRead} minute
+        read.
+        {shownTags.length > 0 && (
+          <>
+            {" "}
+            Filed under <TagLinks tags={shownTags} />.
+          </>
+        )}
+      </p>
+      {featured_image && (
+        <figure className="mt-4">
+          <Link
+            to={node.fields.slug}
+            className="group block overflow-hidden border border-divider"
+          >
             <img
               src={featured_image}
               alt=""
@@ -35,24 +58,15 @@ const Hero = ({ node }) => {
               decoding="async"
               className="h-full w-full scale-100 object-cover grayscale transition-all duration-500 group-hover:scale-[1.02] group-hover:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100 dark:brightness-90"
             />
-          </span>
-        )}
-      </Link>
-      {featured_image && featured_image_attribution && (
-        <p
-          className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400"
-          dangerouslySetInnerHTML={{ __html: featured_image_attribution }}
-        />
+          </Link>
+          {featured_image_attribution && (
+            <figcaption
+              className="mt-2 text-xs text-muted"
+              dangerouslySetInnerHTML={{ __html: featured_image_attribution }}
+            />
+          )}
+        </figure>
       )}
-      {node.excerpt && (
-        <p
-          className="mt-4 max-w-measure leading-relaxed text-slate-600 dark:text-slate-400"
-          dangerouslySetInnerHTML={{ __html: node.excerpt }}
-        />
-      )}
-      <div className="mt-4">
-        <Tags tags={tags} count={5} />
-      </div>
     </section>
   )
 }
@@ -69,7 +83,12 @@ const BlogIndex = ({ data, pageContext }) => {
   return (
     <Layout title={siteTitle}>
       <h1 className="sr-only">{siteTitle} — All posts</h1>
-      {heroPost && <Hero node={heroPost.node} />}
+      {heroPost && (
+        <Hero
+          node={heroPost.node}
+          tagline={data.site.siteMetadata.description}
+        />
+      )}
       <PostList posts={listPosts} />
       <Pagination
         numPages={numPages}
@@ -98,6 +117,7 @@ export const pageQuery = graphql`
     site {
       siteMetadata {
         title
+        description
       }
     }
     allMarkdownRemark(
@@ -114,11 +134,13 @@ export const pageQuery = graphql`
       edges {
         node {
           excerpt
+          timeToRead
           fields {
             slug
           }
           frontmatter {
-            date(formatString: "MMM DD")
+            date(formatString: "D MMMM")
+            longDate: date(formatString: "D MMMM YYYY")
             isoDate: date(formatString: "YYYY-MM-DD")
             title
             featured_image

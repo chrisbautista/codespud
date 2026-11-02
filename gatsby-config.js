@@ -134,8 +134,9 @@ module.exports = {
         name: `Codespud`,
         short_name: `codespud`,
         start_url: `/`,
-        background_color: `#fdfdfd`,
-        theme_color: `#e8b95c`,
+        background_color: `#ffffff`,
+        theme_color: `#2540D9`,
+        theme_color_in_head: false, // gatsby-ssr.js emits light/dark theme-color metas
         display: `minimal-ui`,
         icon: "content/assets/potato.png", // This path is relative to the root of the site.
       },

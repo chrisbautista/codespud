@@ -3,18 +3,30 @@ import { Link, graphql } from "gatsby"
 
 import Layout from "../components/layout"
 import SEO from "../components/seo"
-import Tags from "../components/tagpills"
+import TagLinks from "../components/tag-links"
 import useMermaid from "../components/mermaid-renderer"
 import useCopyCode from "../components/copy-code"
 
-const BlogPostTemplate = ({ data, pageContext }) => {
+const BlogPostTemplate = ({ data }) => {
   const post = data.markdownRemark
   const siteTitle = data.site.siteMetadata.title
-  const { previous, next } = pageContext
+  // Up to three other posts, ranked by how many tags they share with this one.
+  const mine = post.frontmatter.tags || []
   const bodyRef = React.useRef(null)
 
   const isWork = post.frontmatter.contentType === "works"
   const isAboutPage = post.fields.slug === "/2009/about-me/"
+  const related =
+    isWork || isAboutPage
+      ? []
+      : (data.related?.nodes || [])
+          .map(p => ({
+            ...p,
+            shared: (p.frontmatter.tags || []).filter(t => mine.includes(t))
+              .length,
+          }))
+          .sort((x, y) => y.shared - x.shared)
+          .slice(0, 3)
 
   // Accessibility fixes for embedded codepens in the rendered markdown.
   React.useEffect(() => {
@@ -31,104 +43,171 @@ const BlogPostTemplate = ({ data, pageContext }) => {
     })
   }, [post.frontmatter.title])
 
+  // "On this page": built from the rendered h2s, so it works for markdown
+  // headings and for raw <h2 id> HTML alike.
+  const [toc, setToc] = React.useState([])
+  React.useEffect(() => {
+    const items = Array.from(bodyRef.current?.querySelectorAll("h2[id]") || [])
+      .map(h => ({
+        id: h.id,
+        text: h.textContent.replace(/^#/, "").trim(),
+      }))
+      .filter(item => item.text && item.text.toLowerCase() !== "contents")
+    setToc(items)
+  }, [post.html])
+
+  // Highlight the section being read: the last heading that has reached the
+  // top 30% of the viewport. The observer only signals when a heading crosses
+  // that line; the answer is recomputed from positions each time (including
+  // on load, so a page opened at the top highlights nothing).
+  const [activeId, setActiveId] = React.useState(null)
+  React.useEffect(() => {
+    if (!toc.length || !("IntersectionObserver" in window)) return
+    const headings = toc.map(t => document.getElementById(t.id)).filter(Boolean)
+    const update = () => {
+      const line = window.innerHeight * 0.3
+      let current = null
+      headings.forEach(h => {
+        if (h.getBoundingClientRect().top <= line) current = h.id
+      })
+      setActiveId(current)
+    }
+    const observer = new IntersectionObserver(update, {
+      rootMargin: "0px 0px -70% 0px",
+    })
+    headings.forEach(h => observer.observe(h))
+    update()
+    return () => observer.disconnect()
+  }, [toc])
+
   useMermaid(bodyRef)
   useCopyCode(bodyRef)
 
   return (
     <Layout title={siteTitle}>
-      <article>
-        <header>
-          <nav
-            aria-label="Breadcrumb"
-            className="font-mono text-xs text-slate-500 dark:text-slate-400"
-          >
-            {isWork ? (
-              <Link
-                to="/works"
-                className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-slate-100"
-              >
-                Works
-              </Link>
-            ) : (
-              <Link
-                to="/"
-                className="underline underline-offset-2 hover:text-slate-900 dark:hover:text-slate-100"
-              >
-                Home
-              </Link>
+      <div className="grid gap-10 min-[60rem]:grid-cols-[minmax(0,1fr)_14rem] min-[60rem]:gap-x-16">
+        <article className="min-w-0">
+          <header>
+            <nav aria-label="Breadcrumb" className="text-[0.9rem] text-muted">
+              {isWork ? (
+                <Link
+                  to="/works"
+                  className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-ink"
+                >
+                  All works
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  className="inline-flex min-h-6 items-center underline underline-offset-2 hover:text-ink"
+                >
+                  All posts
+                </Link>
+              )}
+            </nav>
+            <h1 className="mt-5 font-display text-h1 font-normal text-ink">
+              {post.frontmatter.title}
+            </h1>
+            <p className="mt-4 max-w-measure text-[0.9rem] text-muted">
+              <time dateTime={post.frontmatter.isoDate}>
+                {post.frontmatter.longDate}
+              </time>
+              {post.timeToRead > 0 && <>, {post.timeToRead} minute read</>}.
+              {!isWork && post.frontmatter.tags?.length > 0 && (
+                <>
+                  {" "}
+                  Filed under{" "}
+                  <TagLinks tags={post.frontmatter.tags.slice(0, 4)} />.
+                </>
+              )}
+            </p>
+            {post.frontmatter.featured_image && (
+              <figure className="mt-8">
+                <span className="block overflow-hidden border border-divider">
+                  <img
+                    src={post.frontmatter.featured_image}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    className="h-auto w-full dark:brightness-90"
+                  />
+                </span>
+                {post.frontmatter.featured_image_attribution && (
+                  <figcaption
+                    className="mt-2 text-xs text-muted"
+                    dangerouslySetInnerHTML={{
+                      __html: post.frontmatter.featured_image_attribution,
+                    }}
+                  />
+                )}
+              </figure>
             )}
-            <span aria-hidden="true"> / </span>
-            <span>{post.frontmatter.title}</span>
-          </nav>
-          <h1 className="mt-6 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
-            {post.frontmatter.title}
-          </h1>
-          <p className="mt-3 font-mono text-sm text-slate-500 dark:text-slate-400">
-            <time dateTime={post.frontmatter.isoDate}>
-              {post.frontmatter.date}
-            </time>
-            {post.timeToRead > 0 && <> · {post.timeToRead} min read</>}
-          </p>
-          <div className="mt-4">
-            <Tags tags={post.frontmatter.tags} />
-          </div>
-          {post.frontmatter.featured_image && (
-            <figure className="mt-8">
-              <span className="block overflow-hidden border border-slate-200 dark:border-slate-800">
-                <img
-                  src={post.frontmatter.featured_image}
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                  className="h-auto w-full dark:brightness-90"
-                />
-              </span>
-              {post.frontmatter.featured_image_attribution && (
-                <figcaption
-                  className="mt-2 font-mono text-xs text-slate-500 dark:text-slate-400"
-                  dangerouslySetInnerHTML={{
-                    __html: post.frontmatter.featured_image_attribution,
-                  }}
-                />
-              )}
-            </figure>
+          </header>
+          <section
+            ref={bodyRef}
+            className="prose mt-10"
+            dangerouslySetInnerHTML={{ __html: post.html }}
+          />
+          {related.length > 0 && (
+            <section
+              aria-labelledby="related-heading"
+              className="mt-16 border-t border-divider pt-8"
+            >
+              <h2
+                id="related-heading"
+                className="font-display text-2xl font-normal text-ink"
+              >
+                More on similar topics
+              </h2>
+              <ul className="mt-4 grid max-w-measure gap-1">
+                {related.map(p => (
+                  <li key={p.fields.slug}>
+                    <Link
+                      to={p.fields.slug}
+                      className="group grid gap-0.5 py-2.5"
+                    >
+                      <time
+                        dateTime={p.frontmatter.isoDate}
+                        className="text-[0.85rem] text-muted"
+                      >
+                        {p.frontmatter.date}
+                      </time>
+                      <span className="font-display text-lg leading-snug text-ink decoration-signal underline-offset-[0.15em] group-hover:underline">
+                        {p.frontmatter.title}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-        </header>
-        <section
-          ref={bodyRef}
-          className="prose prose-slate mt-10 dark:prose-invert"
-          dangerouslySetInnerHTML={{ __html: post.html }}
-        />
-        {!isAboutPage && (previous || next) && (
+        </article>
+        {toc.length > 0 && (
           <nav
-            aria-label="Post navigation"
-            className="mt-14 flex flex-col gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:justify-between"
+            aria-label="On this page"
+            className="hidden text-[0.9rem] min-[60rem]:sticky min-[60rem]:top-6 min-[60rem]:block min-[60rem]:self-start"
           >
-            <span className="max-w-[48%]">
-              {next && (
-                <Link
-                  to={next.fields.slug}
-                  rel="next"
-                  className="font-mono text-sm text-slate-600 underline underline-offset-4 transition-colors duration-200 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
-                >
-                  ← {next.frontmatter.title}
-                </Link>
-              )}
-            </span>
-            <span className="max-w-[48%] text-right">
-              {previous && (
-                <Link
-                  to={previous.fields.slug}
-                  rel="prev"
-                  className="font-mono text-sm text-slate-600 underline underline-offset-4 transition-colors duration-200 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100"
-                >
-                  {previous.frontmatter.title} →
-                </Link>
-              )}
-            </span>
+            <p className="font-semibold text-ink">On this page</p>
+            <ul className="mt-3">
+              {toc.map(item => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={item.id === activeId ? "location" : undefined}
+                    className={`block py-1.5 hover:text-ink hover:underline ${
+                      item.id === activeId
+                        ? "font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4"
+                        : "text-muted"
+                    }`}
+                  >
+                    {item.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
         )}
-      </article>
+      </div>
     </Layout>
   )
 }
@@ -140,7 +219,7 @@ export const Head = ({ data }) => {
   return (
     <SEO
       title={post.frontmatter.title}
-      description={post.frontmatter.description || post.excerpt}
+      description={post.excerpt}
       pathname={post.fields.slug}
       image={post.frontmatter.featured_image}
       article={{
@@ -152,11 +231,35 @@ export const Head = ({ data }) => {
 }
 
 export const pageQuery = graphql`
-  query BlogPostBySlug($slug: String!) {
+  query BlogPostBySlug($slug: String!, $tags: [String]) {
     site {
       siteMetadata {
         title
         author
+      }
+    }
+    related: allMarkdownRemark(
+      filter: {
+        fields: { slug: { ne: $slug } }
+        frontmatter: {
+          tags: { in: $tags }
+          draft: { ne: true }
+          contentType: { nin: ["works", "profile"] }
+        }
+      }
+      sort: { frontmatter: { date: DESC } }
+      limit: 60
+    ) {
+      nodes {
+        fields {
+          slug
+        }
+        frontmatter {
+          title
+          date(formatString: "D MMMM YYYY")
+          isoDate: date(formatString: "YYYY-MM-DD")
+          tags
+        }
       }
     }
     markdownRemark(fields: { slug: { eq: $slug } }) {
@@ -170,6 +273,7 @@ export const pageQuery = graphql`
       frontmatter {
         title
         date(formatString: "MMMM DD, YYYY")
+        longDate: date(formatString: "D MMMM YYYY")
         isoDate: date(formatString: "YYYY-MM-DD")
         tags
         featured_image

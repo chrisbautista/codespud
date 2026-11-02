@@ -13,8 +13,27 @@ const themeScript = `
 })();
 `
 
-exports.onRenderBody = ({ setHtmlAttributes, setPreBodyComponents }) => {
+exports.onRenderBody = ({
+  setHtmlAttributes,
+  setHeadComponents,
+  setPreBodyComponents,
+}) => {
   setHtmlAttributes({ lang: "en" })
+  // Browser chrome follows the page paper colour (keep in sync with global.css).
+  setHeadComponents([
+    React.createElement("meta", {
+      key: "theme-color-light",
+      name: "theme-color",
+      content: "#FFFFFF",
+      media: "(prefers-color-scheme: light)",
+    }),
+    React.createElement("meta", {
+      key: "theme-color-dark",
+      name: "theme-color",
+      content: "#0B1020",
+      media: "(prefers-color-scheme: dark)",
+    }),
+  ])
   setPreBodyComponents([
     React.createElement("script", {
       key: "theme-init",
