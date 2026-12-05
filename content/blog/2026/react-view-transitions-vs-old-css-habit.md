@@ -1,5 +1,5 @@
 ---
-title: "View Transitions vs. My Old CSS Habit: What Actually Changes"
+title: "View Transitions vs. CSS Transitions"
 author: chris
 type: post
 date: 2026-08-17 08:29:00+00:00
@@ -14,7 +14,7 @@ draft: false
 
 Almost every state change animation on the web runs on the same trick. Add a class, wait for the browser to notice, remove the class when the animations should end `transitionend`, or on simpler work that uses `setTimeout` set to whatever duration makes sense in the CSS. This is the pattern most front-end developers have leaned on for years, myself included, and it works well enough.
 
-But the code always felt wrong to me. You end up doing most of the job by hand, coordinating a start state and an end state while the browser waits on the sidelines. So when `<ViewTransition>` kept showing up in React's release notes, I wanted to actually sit down with it, instead of nodding along at another shiny component name.
+But the code always felt wrong to me. You end up doing most of the job by hand, coordinating a start state and an end state while the browser waits on the sidelines. Let's see how View transitions improve on this.
 
 ## Contents
 
@@ -23,7 +23,7 @@ But the code always felt wrong to me. You end up doing most of the job by hand, 
 3. [React wraps it, with real constraints](#o-react-wraps)
 4. [Building the same toggle two ways](#o-two-ways)
 
-<h2 id="o-old-way">The old way, and why it always felt fragile</h2>
+<h2 id="o-old-way">CSS Transitions and why it felt fragile</h2>
 
 Here's the pattern we are going to work with:
 
@@ -60,11 +60,11 @@ function Card({ children }) {
 }
 ```
 
-Nothing here is new. The code before is not technically wrong it's just you're the one keeping three things in sync.
+The code before is not technically wrong it's just you're the one keeping three things in sync.
 
 There's the logical `open` flag. There's a separate `animating` flag, we keep track on so the code knows when the transition is running. And there's a CSS class name that has to match a selector we added in a separate file. 
 
-Miss the `onTransitionEnd` call, and the animation runs forever, breaking other interactions on the page. One bad pattern in some code I've seen is separate timing for CSS and one for JavacScript. Forget updating one and you get a bug that's not easy find in reviews.
+Miss the `onTransitionEnd` callback, and the animation runs forever, breaking other interactions on the page. One bad pattern in some code I've seen is separate timing for CSS and one for JavacScript. Miss updating one and you get a bug that's not easy find in reviews.
 
 The bigger limitation is scope, though. CSS transitions animate properties changing on an element that already exists. 
 
@@ -200,10 +200,10 @@ What surprised me most, going through this, is how little of the *hard* part act
 
 <h2 id="wrapping-up">Wrapping up</h2>
 
-There's nothing wrong about the old CSS pattern. For one element changing one or two properties, it's still the least code one could write, and I'll probably keep using that. See my [codepen](https://www.codepen.com/chrisbautista/) for samples.
+There's nothing wrong about the old CSS technique. For one element changing one or two properties, it's still the least code one could write, and I'll probably keep using that. See my [codepen](https://www.codepen.com/chrisbautista/) for samples.
 
 It becomes more complex if the work involves more than one element, a full page swap, or shared indentity between what's leaving the page and what's arriving. That's exactly the gap the View Transitions API is made for, by working at the snapshot level instead of the property level.
 
-React's `<ViewTransition>` makes that native capability feel at home in a component tree, which is genuinely nice. Can't wait for a stable channel, until then,  I'll be watching the release notes.
+React's `<ViewTransition>` makes that native capability feel at home in a component tree, which is genuinely nice. I'll be watching the release notes.
 
 Happy coding!
