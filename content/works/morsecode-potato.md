@@ -3,7 +3,7 @@ path: "/works/morsecode-potato/"
 date: "2018-08-28T19:21:31Z"
 title: "Morsecode-Potato"
 categories: [project, works]
-tags: [reactjs, tailwind]
+tags: [react, tailwind]
 excerpt: "A React experiment that packages Morse code translation and playback into reusable hooks, with a telegraph-themed demo app."
 contentType: works
 featured_image: /morsecode-potato-header.png

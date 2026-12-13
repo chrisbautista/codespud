@@ -8,7 +8,7 @@ redirect_from:
   - /five_accessibility_vscode_extensions/
 featured_image: /blog/kevin-ku-w7ZyuGYNpRQ-unsplash.jpg
 featured_image_attribution: photo by <a href="https://unsplash.com/es/@ikukevk">Kevin Ku</a>
-tags: [accessibility, tools, productivity, vscode]
+tags: [accessibility, tooling, productivity, vscode]
 draft: false
 ---
 <!--

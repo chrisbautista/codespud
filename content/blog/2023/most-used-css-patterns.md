@@ -8,7 +8,7 @@ redirect_from:
   - /most-used-css-patterns/
 featured_image: /blog/pankaj-patel-css-unsplash.jpg
 featured_image_attribution: photo by <a href="https://unsplash.com/@pankajpatel">Pankaj Patel</a>
-tags: [css, snippets, accessibility, UX, frontend, cheatsheat]
+tags: [css, snippets, accessibility, UX, frontend, cheatsheet]
 api: [font-family, display, inert, pointer-events]
 draft: false
 ---

@@ -8,7 +8,7 @@ redirect_from:
   - /discriminated-unions-examples-typescript/
 featured_image: /blog/rick-mason-lego-unsplash.jpg
 featured_image_attribution: photo by <a href="https://unsplash.com/fr/@brett_jordan">Brett Jordan</a>
-tags: [typescript, development]
+tags: [typescript, web development]
 api: ['interface', 'type', 'union', 'typescript' ]
 draft: false
 ---

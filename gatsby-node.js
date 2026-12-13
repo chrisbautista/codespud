@@ -172,6 +172,11 @@ exports.createPages = ({ graphql, actions }) => {
 
     // Hand-maintained redirects.
     redirects.push({ fromPath: `/tags/console/`, toPath: `/tags/cli/` })
+    redirects.push({ fromPath: `/tags/cheatsheat/`, toPath: `/tags/cheatsheet/` })
+    redirects.push({ fromPath: `/tags/reactjs/`, toPath: `/tags/react/` })
+    redirects.push({ fromPath: `/tags/scripts/`, toPath: `/tags/script/` })
+    redirects.push({ fromPath: `/tags/tools/`, toPath: `/tags/tooling/` })
+    redirects.push({ fromPath: `/tags/development/`, toPath: `/tags/web-development/` })
 
     // Retired pages.
     //
