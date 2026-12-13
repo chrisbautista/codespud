@@ -185,7 +185,7 @@ The point of asking the object-level question first is to make sure it gets aske
 
 The same fork shows up in tooling. An editor that lets authors pick a heading by its size is [asking the author to adapt](/2026/cms-editor-breaks-heading-outline/).
 
-An image field with one alt box has the same flaw, as I covered in [what every CMS image field needs](/2026/things-every-cms-image-field-is-missing/).
+An image field with one alt box has the same flaw, as I covered in [what every CMS image field needs](/2026/five-things-every-cms-image-field-is-missing/).
 
 An accessibility overlay that promises a one-line fix is the medical model in plugin form, which I wrote about in [a year after the Accessibility Act](/2026/one-year-of-the-accessibility-act-unplug-your-mouse-and-see-what-breaks/).
 
