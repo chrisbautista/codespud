@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkcodespud_blog=self.webpackChunkcodespud_blog||[]).push([[7089],{7089:function(e,c,u){u.d(c,{createArchitectureServices:function(){return r.S}});var r=u(5796);u(4954)}}]);
